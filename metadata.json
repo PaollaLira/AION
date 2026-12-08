@@ -1,0 +1,6 @@
+{
+  "name": "AION — Engenharia Criativa",
+  "description": "Softwares do futuro, agora para você. Apps inovadores, sistemas personalizados e soluções com inteligência artificial.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
