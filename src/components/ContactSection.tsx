@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import { Check, CheckCircle2, Copy, Loader2, Mail, Send } from 'lucide-react';
 import { KineticText } from './KineticText';
+import { ContactLightBurst } from './ContactLightBurst';
 import { DisciplineId, Locale, SiteCopy } from '../data/aionContent';
 
 const RECIPIENT_EMAIL = 'paollalira@outlook.com';
@@ -12,6 +13,7 @@ interface ContactSectionProps {
   copy: SiteCopy['contact'];
   disciplines: SiteCopy['capabilities']['disciplines'];
   preselectedDiscipline: DisciplineId | null;
+  burstSignal?: number;
 }
 
 interface FormState {
@@ -37,7 +39,13 @@ export function ContactSection({
   copy,
   disciplines,
   preselectedDiscipline,
+  burstSignal = 0,
 }: ContactSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const wasInViewRef = useRef(false);
+  const lastBurstTimeRef = useRef(0);
+  const [burstTrigger, setBurstTrigger] = useState(0);
+
   const [selectedDisciplines, setSelectedDisciplines] = useState<DisciplineId[]>([
     'apps',
   ]);
@@ -55,6 +63,63 @@ export function ContactSection({
   const [sendError, setSendError] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const fireBurst = (force = false) => {
+    const now = performance.now();
+    const minGap = force ? 350 : 650;
+    if (now - lastBurstTimeRef.current < minGap) return;
+    lastBurstTimeRef.current = now;
+    setBurstTrigger((n) => n + 1);
+  };
+
+  // Trigger the signature AION portal light-burst EVERY time the visitor enters #contato
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const checkEntry = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+
+      // Entered the active Contact focus zone
+      const entered = rect.top <= vh * 0.62 && rect.bottom >= vh * 0.25;
+      // Left the active Contact focus zone (even if the top edge still peeks slightly below)
+      const exited = rect.top > vh * 0.82 || rect.bottom < vh * 0.08;
+
+      if (entered && !wasInViewRef.current) {
+        wasInViewRef.current = true;
+        fireBurst();
+      } else if (exited && wasInViewRef.current) {
+        wasInViewRef.current = false;
+      }
+    };
+
+    const handleHashChange = () => {
+      if (window.location.hash === '#contato') {
+        wasInViewRef.current = true;
+        window.setTimeout(() => fireBurst(true), 220);
+      }
+    };
+
+    checkEntry();
+    window.addEventListener('scroll', checkEntry, { passive: true });
+    window.addEventListener('resize', checkEntry, { passive: true });
+    window.addEventListener('hashchange', handleHashChange);
+
+    return () => {
+      window.removeEventListener('scroll', checkEntry);
+      window.removeEventListener('resize', checkEntry);
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, []);
+
+  // Also trigger burst whenever jumping straight to Contact via any CTA button
+  useEffect(() => {
+    if (burstSignal > 0) {
+      wasInViewRef.current = true;
+      fireBurst(true);
+    }
+  }, [burstSignal]);
 
   useEffect(() => {
     if (preselectedDiscipline) {
@@ -135,7 +200,7 @@ export function ContactSection({
     return `mailto:${RECIPIENT_EMAIL}?subject=${subject}&body=${body}`;
   };
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -147,20 +212,21 @@ export function ContactSection({
     setSendError(false);
     setSubmitting(true);
 
+    const web3FormsKey = (import.meta.env.VITE_WEB3FORMS_KEY as string | undefined)?.trim();
+
     try {
-      const response = await fetch(
-        `https://formsubmit.co/ajax/${encodeURIComponent(RECIPIENT_EMAIL)}`,
-        {
+      if (web3FormsKey) {
+        const response = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json',
           },
           body: JSON.stringify({
-            _subject: EMAIL_SUBJECT,
-            _replyto: form.email.trim(),
-            _template: 'table',
-            _captcha: 'false',
+            access_key: web3FormsKey,
+            subject: EMAIL_SUBJECT,
+            from_name: `AION Site — ${form.name.trim()}`,
+            replyto: form.email.trim(),
             Nome: form.name.trim(),
             Email: form.email.trim(),
             'Empresa / Atividade': form.company.trim() || '-',
@@ -170,11 +236,50 @@ export function ContactSection({
             Prazo: currentTimeline,
             Mensagem: form.message.trim(),
           }),
-        }
-      );
+        });
 
-      if (!response.ok) {
-        throw new Error('Email dispatch failed');
+        const data = await response.json().catch(() => null);
+        if (!response.ok || !data?.success) {
+          throw new Error('Web3Forms dispatch failed');
+        }
+      } else {
+        const response = await fetch(
+          `https://formsubmit.co/ajax/${encodeURIComponent(RECIPIENT_EMAIL)}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              _subject: EMAIL_SUBJECT,
+              _replyto: form.email.trim(),
+              _url:
+                typeof window !== 'undefined'
+                  ? window.location.href
+                  : 'https://aionsoftware.ai.studio',
+              _template: 'table',
+              _captcha: 'false',
+              Nome: form.name.trim(),
+              Email: form.email.trim(),
+              'Empresa / Atividade': form.company.trim() || '-',
+              'WhatsApp / Telefone': form.phone.trim() || '-',
+              Frentes: selectedDisciplineNames.join(', '),
+              Momento: currentStage,
+              Prazo: currentTimeline,
+              Mensagem: form.message.trim(),
+            }),
+          }
+        );
+
+        const data = await response.json().catch(() => null);
+        const delivered =
+          response.ok &&
+          Boolean(data && (data.success === true || data.success === 'true'));
+
+        if (!delivered) {
+          throw new Error(data?.message || 'Email dispatch failed');
+        }
       }
 
       setSubmitted(true);
@@ -213,60 +318,61 @@ export function ContactSection({
 
   return (
     <section
+      ref={sectionRef}
       id="contato"
-      className="relative z-10 scroll-mt-16 py-14 lg:py-20 border-t border-[#161A16]"
+      className="relative z-10 scroll-mt-16 py-16 lg:py-24 border-t border-[#182018] overflow-hidden"
     >
-      <div className="max-w-[1280px] mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left Column: Context & Live Scope Summary */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5"
-          >
-            <p className="text-sm text-[#9EA89E] mb-2">{copy.kicker}</p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#F4F6F4] leading-tight">
-              {copy.heading}
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#9EA89E] leading-relaxed">
-              {copy.description}
-            </p>
+      {/* Ambient spotlight halo behind the Contact centerpiece */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[440px] z-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 58% at 50% 18%, rgba(194, 245, 59, 0.11) 0%, rgba(194, 245, 59, 0.03) 44%, transparent 74%)',
+        }}
+      />
 
-            {/* Live Scope Preview */}
-            <div className="mt-6 pt-5 border-t border-[#1F241F] space-y-4">
-              <div>
-                <p className="text-xs text-[#7A847A]">{copy.selectedLabel}</p>
-                <p className="text-sm font-medium text-[#F4F6F4] mt-1">
-                  {selectedDisciplineNames.length > 0
-                    ? selectedDisciplineNames.join(' · ')
-                    : copy.noneSelected}
-                </p>
-              </div>
+      {/* Signature AION Light-Burst Explosion triggered on scroll into Contact */}
+      <ContactLightBurst triggerKey={burstTrigger} />
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-[#7A847A]">{copy.stageLabel}</p>
-                  <p className="text-sm text-[#D5DDD5] mt-1">{currentStage}</p>
-                </div>
-                <div>
-                  <p className="text-xs text-[#7A847A]">{copy.timelineLabel}</p>
-                  <p className="text-sm text-[#D5DDD5] mt-1">{currentTimeline}</p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+      <div className="relative z-10 max-w-[920px] mx-auto px-5 sm:px-6">
+        {/* Centered Spotlight Heading */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          className="text-center max-w-2xl mx-auto mb-8 sm:mb-10"
+        >
+          <p className="text-xs sm:text-sm font-mono uppercase tracking-[0.16em] text-[#C2F53B] mb-2.5">
+            {copy.kicker}
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-semibold tracking-tight text-[#F4F6F4] leading-[1.12]">
+            {copy.heading}
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#A3AEA3] leading-relaxed">
+            {copy.description}
+          </p>
+        </motion.div>
 
-          {/* Right Column: Interactive Briefing Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7"
-          >
-            <div className="rounded-2xl bg-[#0D0F0D]/88 backdrop-blur-sm border border-[#1F241F] p-6 sm:p-9">
+        {/* Elevated Center-Stage Briefing Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: 0.45, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+          className="relative"
+        >
+          <div className="relative rounded-2xl bg-gradient-to-b from-[#111611]/95 via-[#0B0E0B]/95 to-[#080A08]/95 backdrop-blur-md border border-[#283426] p-5 sm:p-9 shadow-[0_0_90px_rgba(194,245,59,0.08),0_32px_90px_rgba(0,0,0,0.82)] overflow-hidden">
+            {/* Luminous acid-lime top bevel */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent 5%, rgba(194,245,59,0.8) 50%, transparent 95%)',
+              }}
+            />
               {submitted ? (
                 <div className="py-4">
                   <div className="flex items-center gap-3 text-[#C2F53B] mb-4">
@@ -282,9 +388,7 @@ export function ContactSection({
                     <span className="text-[#F4F6F4] font-medium">
                       {selectedDisciplineNames.join(', ')}
                     </span>
-                    . {copy.successBodyMiddle}{' '}
-                    <span className="text-[#F4F6F4]">{form.email}</span>{' '}
-                    {copy.successBodySuffix}
+                    . {copy.successBodyMiddle} {copy.successBodySuffix}
                   </p>
 
                   <div className="mt-6 pt-6 border-t border-[#1F241F] space-y-2 text-sm text-[#9EA89E]">
@@ -558,7 +662,7 @@ export function ContactSection({
                           setErrors((err) => ({ ...err, message: undefined }));
                       }}
                       placeholder={copy.messagePlaceholder}
-                      className="w-full px-3.5 py-2.5 rounded-lg bg-[#080A08] border border-[#232923] text-sm text-[#F4F6F4] placeholder:text-[#5B645B] focus:border-[#C2F53B] focus:outline-none transition-colors resize-y"
+                      className="w-full h-28 px-3.5 py-2.5 rounded-lg bg-[#080A08] border border-[#232923] text-sm text-[#F4F6F4] placeholder:text-[#5B645B] focus:border-[#C2F53B] focus:outline-none transition-colors resize-none overflow-y-auto"
                     />
                     {errors.message && (
                       <p className="mt-1.5 text-xs text-red-400" role="alert">
@@ -625,8 +729,22 @@ export function ContactSection({
                   </div>
                 </form>
               )}
+          </div>
+        </motion.div>
+
+        {/* Clean 3-Step Reassurance Strip Below the Spotlight Form */}
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 px-1">
+          {copy.nextSteps.map((item) => (
+            <div
+              key={item.step}
+              className="flex items-start gap-2.5 text-xs text-[#9AA69A] leading-snug"
+            >
+              <span className="font-mono text-[11px] text-[#C2F53B] shrink-0 mt-px">
+                {item.step}
+              </span>
+              <span>{item.text}</span>
             </div>
-          </motion.div>
+          ))}
         </div>
       </div>
     </section>

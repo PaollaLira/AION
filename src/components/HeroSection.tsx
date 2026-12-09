@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import { KineticText } from './KineticText';
@@ -24,20 +23,20 @@ export function HeroSection({ copy, onStartProject }: HeroSectionProps) {
   return (
     <section id="inicio" className="relative z-10 overflow-hidden pt-14 sm:pt-20 pb-8">
       <div className="max-w-[1280px] mx-auto px-6 relative z-10">
-        <div className="max-w-4xl">
+        <div className="max-w-6xl">
           <motion.div
             {...fadeUp(0)}
-            className="flex items-center gap-2 text-sm text-[#9EA89E] mb-6"
+            className="flex items-center gap-2 text-[0.95rem] sm:text-base text-[#9EA89E] mb-6"
           >
-            <span className="font-medium text-[#D5DDD5]">AION</span>
+            <span className="font-medium">AION</span>
             <span aria-hidden="true">·</span>
             <span>{copy.brandSub}</span>
           </motion.div>
 
           <motion.h1
             {...fadeUp(0.06)}
-            className="font-display font-semibold tracking-tight text-[#F4F6F4] leading-[1.03]"
-            style={{ fontSize: 'clamp(3rem, 6.2vw, 5.25rem)' }}
+            className="font-display font-semibold tracking-tight text-[#F4F6F4] leading-[1.02]"
+            style={{ fontSize: 'clamp(3.6rem, 7.8vw, 6.75rem)' }}
           >
             {copy.headlineLine1}{' '}
             <span className="text-[#C2F53B]">{copy.headlineAccent}</span>

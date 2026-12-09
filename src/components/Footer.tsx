@@ -1,4 +1,4 @@
-import React from 'react';
+import type { PointerEvent } from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -25,7 +25,7 @@ export function Footer({ copy, navCopy }: FooterProps) {
   const smoothY = useSpring(rawY, { stiffness: 120, damping: 24 });
   const hoverAura = useMotionTemplate`radial-gradient(460px circle at ${smoothX}% ${smoothY}%, rgba(194, 245, 59, 0.085), transparent 70%)`;
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+  const handlePointerMove = (e: PointerEvent<HTMLElement>) => {
     if (shouldReduceMotion || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     rawX.set(((e.clientX - rect.left) / rect.width) * 100);
@@ -60,12 +60,12 @@ export function Footer({ copy, navCopy }: FooterProps) {
         />
       )}
 
-      {/* Discreet rotating orbital arc tucked cleanly into the right corner */}
+      {/* Compact, vivid rotating orbital arcs tucked neatly into the right corner */}
       <svg
         viewBox="0 0 320 320"
         fill="none"
         aria-hidden="true"
-        className="pointer-events-none select-none absolute -right-24 -bottom-28 w-72 h-72 text-[#C2F53B] opacity-[0.11] z-0"
+        className="pointer-events-none select-none absolute -right-20 -bottom-24 w-64 h-64 text-[#C2F53B] opacity-[0.42] drop-shadow-[0_0_12px_rgba(194,245,59,0.55)] z-0"
       >
         <g className="aion-ring-outer">
           <circle
@@ -73,9 +73,11 @@ export function Footer({ copy, navCopy }: FooterProps) {
             cy="160"
             r="138"
             stroke="currentColor"
-            strokeWidth="1"
-            strokeDasharray="48 22 14 20"
+            strokeWidth="1.6"
+            strokeDasharray="56 20 16 18"
+            strokeLinecap="round"
           />
+          <circle cx="160" cy="22" r="3.2" fill="currentColor" />
         </g>
         <g className="aion-ring-mid">
           <circle
@@ -83,9 +85,11 @@ export function Footer({ copy, navCopy }: FooterProps) {
             cy="160"
             r="98"
             stroke="currentColor"
-            strokeWidth="0.9"
-            strokeDasharray="34 26 12 18"
+            strokeWidth="1.35"
+            strokeDasharray="40 22 14 18"
+            strokeLinecap="round"
           />
+          <circle cx="62" cy="160" r="2.6" fill="currentColor" />
         </g>
         <g className="aion-ring-inner">
           <circle
@@ -93,20 +97,16 @@ export function Footer({ copy, navCopy }: FooterProps) {
             cy="160"
             r="58"
             stroke="currentColor"
-            strokeWidth="0.9"
-            strokeDasharray="24 18"
+            strokeWidth="1.2"
+            strokeDasharray="28 16"
+            strokeLinecap="round"
           />
         </g>
+        <circle cx="160" cy="160" r="4" fill="currentColor" opacity="0.7" />
       </svg>
 
       <div className="relative z-10 max-w-[1280px] mx-auto px-6 py-10">
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-[#161A16]"
-        >
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-[#161A16]">
           <div>
             <a
               href="#inicio"
@@ -141,23 +141,17 @@ export function Footer({ copy, navCopy }: FooterProps) {
               <KineticText text="@aionsoftware" accentClassName="text-[#F4F6F4]" />
             </a>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="pt-5 flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-xs text-[#6C766C]"
-        >
+        <div className="pt-5 flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-xs text-[#6C766C]">
           <p>{copy.rights}</p>
           <div className="sm:text-right">
-            <p>{copy.remote}</p>
-            <p className="mt-0.5 text-[11px] text-[#5B655B] tracking-wide">
+            <p className="text-[#B2BEB2]">{copy.remote}</p>
+            <p className="mt-0.5 text-[11px] text-[#97A497] tracking-wide">
               {copy.languages}
             </p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </footer>
   );

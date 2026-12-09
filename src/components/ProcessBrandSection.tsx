@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
+import { motion } from 'motion/react';
 import { ArrowRight, Check, ChevronDown } from 'lucide-react';
 import { KineticText } from './KineticText';
 import { SiteCopy } from '../data/aionContent';
@@ -30,8 +30,8 @@ export function ProcessBrandSection({
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-5"
           >
-            <p className="text-sm text-[#9EA89E] mb-2">{copy.kicker}</p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#F4F6F4] leading-tight">
+            <p className="text-sm sm:text-base text-[#9EA89E] mb-2">{copy.kicker}</p>
+            <h2 className="font-display text-[1.95rem] sm:text-[2.65rem] lg:text-[3.15rem] font-semibold tracking-tight text-[#F4F6F4] leading-[1.12]">
               {copy.heading}
             </h2>
 
@@ -77,11 +77,11 @@ export function ProcessBrandSection({
                       type="button"
                       onClick={() => setExpandedStep(isOpen ? '' : step.number)}
                       aria-expanded={isOpen}
-                      className="w-full flex items-center justify-between gap-4 text-left group"
+                      className="w-full flex items-center justify-between gap-4 text-left group cursor-pointer"
                     >
                       <div className="flex items-baseline gap-3.5 min-w-0">
                         <span
-                          className={`font-mono text-sm tabular-nums shrink-0 transition-colors ${
+                          className={`font-mono text-sm tabular-nums shrink-0 transition-colors duration-300 ${
                             isOpen ? 'text-[#C2F53B]' : 'text-[#7A847A]'
                           }`}
                         >
@@ -100,21 +100,26 @@ export function ProcessBrandSection({
                           {step.duration}
                         </span>
                         <ChevronDown
-                          className={`w-5 h-5 text-[#8D978D] transition-transform duration-200 ${
+                          className={`w-5 h-5 text-[#8D978D] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                             isOpen ? 'rotate-180 text-[#C2F53B]' : ''
                           }`}
                         />
                       </div>
                     </button>
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                          className="mt-3.5 pl-0 sm:pl-9 pr-2"
+                    {/* Fluid CSS grid-rows accordion for silky 60fps height + opacity expansion */}
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen
+                          ? 'grid-rows-[1fr] opacity-100'
+                          : 'grid-rows-[0fr] opacity-0 pointer-events-none'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div
+                          className={`pt-3.5 pl-0 sm:pl-9 pr-2 transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isOpen ? 'translate-y-0' : '-translate-y-1.5'
+                          }`}
                         >
                           <p className="sm:hidden text-xs font-mono tabular-nums text-[#C2F53B] mb-1.5">
                             {step.duration}
@@ -131,9 +136,9 @@ export function ProcessBrandSection({
                               </li>
                             ))}
                           </ul>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 );
               })}

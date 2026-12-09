@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { ScrollBackdrop } from './components/ScrollBackdrop';
 import { HeroSection } from './components/HeroSection';
@@ -16,6 +16,7 @@ export default function App() {
   const [showPreloader, setShowPreloader] = useState(true);
   const [preselectedDiscipline, setPreselectedDiscipline] =
     useState<DisciplineId | null>(null);
+  const [contactBurstSignal, setContactBurstSignal] = useState(0);
 
   const copy = SITE_COPY[locale];
 
@@ -41,6 +42,9 @@ export default function App() {
       const targetTop =
         contactEl.getBoundingClientRect().top + window.scrollY - headerHeight;
       window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      window.setTimeout(() => {
+        setContactBurstSignal((n) => n + 1);
+      }, 320);
     }
   };
 
@@ -79,6 +83,7 @@ export default function App() {
           copy={copy.contact}
           disciplines={copy.capabilities.disciplines}
           preselectedDiscipline={preselectedDiscipline}
+          burstSignal={contactBurstSignal}
         />
       </main>
 

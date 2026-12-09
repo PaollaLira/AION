@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Locale } from '../data/aionContent';
 
@@ -57,8 +57,6 @@ export function AionPreloader({ locale, onComplete }: AionPreloaderProps) {
   const pointerRef = useRef({
     targetX: 0,
     targetY: 0,
-    rawX: 0,
-    rawY: 0,
     x: 0,
     y: 0,
     active: false,
@@ -237,8 +235,6 @@ export function AionPreloader({ locale, onComplete }: AionPreloaderProps) {
       const ny = (e.clientY - cy) / Math.max(height * 0.5, 1);
       pointerRef.current.targetX = Math.max(-1, Math.min(1, nx));
       pointerRef.current.targetY = Math.max(-1, Math.min(1, ny));
-      pointerRef.current.rawX = e.clientX;
-      pointerRef.current.rawY = e.clientY;
       pointerRef.current.active = true;
 
       // Subtle photon dust trail on pointer movement
@@ -356,7 +352,7 @@ export function AionPreloader({ locale, onComplete }: AionPreloaderProps) {
     };
 
     const draw = (now: number) => {
-      const dt = Math.min((now - lastTime) / 16.667, 2.5);
+      const dt = Math.max(0, Math.min((now - lastTime) / 16.667, 2.5));
       lastTime = now;
 
       if (!readyRef.current) {
@@ -381,7 +377,7 @@ export function AionPreloader({ locale, onComplete }: AionPreloaderProps) {
       }
 
       const enterElapsed = enteringRef.current
-        ? Math.min((now - enterStartRef.current) / 720, 1)
+        ? Math.max(0, Math.min((now - enterStartRef.current) / 720, 1))
         : 0;
 
       const targetSpin = enteringRef.current ? 9.0 : holdingRef.current ? 3.2 : 0.72;
@@ -496,7 +492,7 @@ export function AionPreloader({ locale, onComplete }: AionPreloaderProps) {
       // Draw expanding shockwave pulses
       for (let i = pulsesRef.current.length - 1; i >= 0; i--) {
         const wave = pulsesRef.current[i];
-        wave.radius += (enteringRef.current ? 16 : 5.4) * dt;
+        wave.radius = Math.max(1, wave.radius + (enteringRef.current ? 16 : 5.4) * dt);
         wave.alpha *= Math.pow(enteringRef.current ? 0.94 : 0.93, dt);
 
         if (wave.alpha <= 0.015 || wave.radius > wave.maxRadius) {

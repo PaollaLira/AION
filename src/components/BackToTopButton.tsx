@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp } from 'lucide-react';
 
@@ -19,7 +19,7 @@ export function BackToTopButton({ label }: BackToTopButtonProps) {
         docHeight > 0 ? scrolled / docHeight > 0.45 : scrolled > 400;
       setVisible(reachedLowerHalf || scrolled > 480);
 
-      // Keep the floating arrow cleanly above the oversized footer watermark
+      // Keep the floating arrow cleanly above the footer area
       const footerEl = document.querySelector('footer');
       if (footerEl) {
         const footerRect = footerEl.getBoundingClientRect();

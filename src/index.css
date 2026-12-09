@@ -4,16 +4,6 @@
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-
-  --color-obsidian: #060706;
-  --color-surface: #0E100E;
-  --color-surface-elevated: #141714;
-  --color-hairline: #1F241F;
-  --color-aion-lime: #C2F53B;
-  --color-aion-lime-hover: #D2FA62;
-  --color-ink-primary: #F4F6F4;
-  --color-ink-secondary: #9EA89E;
-  --color-ink-muted: #6C766C;
 }
 
 @layer base {
@@ -50,14 +40,6 @@
   to {
     transform: rotate(360deg);
   }
-}
-
-.animate-orbit-slow {
-  animation: slowOrbit 42s linear infinite;
-}
-
-.animate-orbit-reverse {
-  animation: slowOrbit 64s linear infinite reverse;
 }
 
 .aion-ring-outer {
@@ -113,8 +95,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-orbit-slow,
-  .animate-orbit-reverse,
   .aion-ring-outer,
   .aion-ring-mid,
   .aion-ring-inner,

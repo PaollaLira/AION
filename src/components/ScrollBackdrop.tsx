@@ -1,4 +1,3 @@
-import React from 'react';
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 
 /**

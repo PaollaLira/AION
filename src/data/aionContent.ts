@@ -12,14 +12,11 @@ export interface DisciplineItem {
   id: DisciplineId;
   number: string;
   title: string;
-  shortLabel: string;
   tagLine: string;
-  aiNote: string;
   footerNote: string;
   ctaLabel: string;
   summary: string;
   modules: ModuleScenario[];
-  deliverables: string[];
 }
 
 export interface ProcessStep {
@@ -52,10 +49,8 @@ export interface SiteCopy {
   capabilities: {
     kicker: string;
     heading: string;
-    indexLabel: string;
     prevLabel: string;
     nextLabel: string;
-    aiIncludedLabel: string;
     disciplines: DisciplineItem[];
   };
   process: {
@@ -71,7 +66,6 @@ export interface SiteCopy {
     heading: string;
     description: string;
     selectedLabel: string;
-    noneSelected: string;
     stageLabel: string;
     timelineLabel: string;
     disciplinesQuestion: string;
@@ -108,6 +102,7 @@ export interface SiteCopy {
       message: string;
     };
     briefingHeader: string;
+    nextSteps: { step: string; text: string }[];
   };
   footer: {
     taglineTop: string;
@@ -135,7 +130,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
       headlineLine1: 'Softwares do futuro,',
       headlineAccent: 'agora para você.',
       description:
-        'Criamos aplicativos, lojinhas, cardápios digitais e sistemas sob medida — usando inteligência artificial onde realmente ajuda sua operação a ganhar tempo e vender melhor.',
+        'Criamos aplicativos, soluções de vendas online e sistemas sob medida para clínicas e empresas, desenhados para destravar processos, simplificar a rotina e fazer seu negócio crescer.',
       primaryCta: 'Solicitar diagnóstico',
       secondaryCta: 'Explorar soluções',
       highlights: [
@@ -156,129 +151,106 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     capabilities: {
       kicker: 'Soluções sob medida',
       heading: 'Simples de usar no dia a dia, com tecnologia e IA na medida certa',
-      indexLabel: 'Frentes de atuação',
       prevLabel: 'Solução anterior',
       nextLabel: 'Próxima solução',
-      aiIncludedLabel: 'IA quando fizer sentido',
       disciplines: [
         {
           id: 'apps',
           number: '01',
           title: 'Apps Sob Medida',
-          shortLabel: 'Apps',
-          tagLine: '01 · iOS · Android · Com IA',
-          aiNote: 'IA opcional: respostas rápidas e sugestões dentro do app.',
+          tagLine: '01 · iOS · Android · Web',
           footerNote: 'Primeira versão em 2 a 4 semanas',
           ctaLabel: 'Planejar aplicativo',
           summary:
-            'Aplicativos rápidos e fáceis de usar no celular para o seu negócio — com inteligência artificial integrada para melhorar a experiência do seu cliente.',
+            'Aplicativos leves no celular, desenhados para clientes ou equipe.',
           modules: [
             {
-              id: 'apps-uso',
-              label: 'Uso no Dia a Dia',
+              id: 'apps-clientes',
+              label: 'Para Clientes',
               highlight: 'Rápido e intuitivo',
               description:
-                'Telas claras e leves pensadas para seus clientes ou sua equipe usarem no celular sem complicação.',
+                'Telas claras, login simples e avisos para o uso diário.',
             },
             {
-              id: 'apps-ia',
-              label: 'IA no App',
-              highlight: 'Assistente integrado',
+              id: 'apps-equipe',
+              label: 'Para sua Equipe',
+              highlight: 'Operação mobile',
               description:
-                'Respostas inteligentes, sugestões personalizadas e preenchimento automático dentro do próprio aplicativo.',
+                'Rotina de loja, campo ou gestão direto no celular em tempo real.',
             },
             {
               id: 'apps-pix',
               label: 'Vendas e Pix',
               highlight: 'Checkout ágil',
               description:
-                'Login seguro, notificações e pagamentos diretos por Pix ou cartão sem fricção.',
+                'Pedidos, assinaturas e pagamentos por Pix ou cartão no app.',
             },
-          ],
-          deliverables: [
-            'Funciona no iPhone, Android e navegador',
-            'IA integrada ao fluxo do aplicativo',
-            'Publicação assistida e suporte contínuo',
           ],
         },
         {
           id: 'vendas',
           number: '02',
           title: 'Cardápios, Lojinhas & Vendas',
-          shortLabel: 'Vendas Online',
-          tagLine: '02 · WhatsApp · Instagram · Com IA',
-          aiNote: 'IA opcional: tira dúvidas e organiza pedidos no WhatsApp.',
+          tagLine: '02 · WhatsApp · Instagram · Web',
           footerNote: 'Integrado ao WhatsApp e Instagram',
           ctaLabel: 'Planejar vendas online',
           summary:
-            'Cardápios digitais, lojinhas virtuais e sites conectados ao WhatsApp e Instagram da sua empresa — com IA ajudando a atender e fechar mais pedidos.',
+            'Cardápios e lojinhas conectados direto ao WhatsApp e Instagram.',
           modules: [
             {
               id: 'vendas-cardapio',
               label: 'Cardápios Digitais',
               highlight: 'Pedido no WhatsApp',
               description:
-                'Cardápio rápido no celular com fotos, adicionais e valor calculado na hora — o pedido chega pronto no seu WhatsApp.',
+                'Fotos, adicionais e total na hora — pedido pronto no WhatsApp.',
             },
             {
               id: 'vendas-loja',
               label: 'Lojinhas Online',
               highlight: 'Pronta pro Instagram',
               description:
-                'Catálogo próprio com carrinho, Pix e link ideal para a bio e stories do Instagram, sem taxas abusivas.',
+                'Catálogo próprio com carrinho e Pix para a bio, sem taxas abusivas.',
             },
             {
-              id: 'vendas-ia',
-              label: 'Atendimento com IA',
-              highlight: '24h no WhatsApp',
+              id: 'vendas-fluxo',
+              label: 'Pedidos e Estoque',
+              highlight: 'Atendimento ágil',
               description:
-                'Responde perguntas frequentes, sugere itens e agiliza o atendimento sem perder o toque humano.',
+                'Confirmação automática, pedidos organizados e estoque em dia.',
             },
-          ],
-          deliverables: [
-            'Pedidos formatados direto no WhatsApp',
-            'Vitrine pronta para o link da bio do Instagram',
-            'IA ajudando a responder e vender mais',
           ],
         },
         {
           id: 'sistemas',
           number: '03',
-          title: 'Sistemas Especializados & Atendimento',
-          shortLabel: 'Sistemas & Laudos',
-          tagLine: '03 · Clínicas · Laudos · Atendimento',
-          aiNote: 'IA opcional: resume atendimentos e automatiza confirmações.',
-          footerNote: 'Desenhado para a sua área de atuação',
-          ctaLabel: 'Planejar sistema especializado',
+          title: 'Sistemas Especializados',
+          tagLine: '03 · Clínicas · Empresas · Sob medida',
+          footerNote: 'Feito sob medida para otimizar sua rotina',
+          ctaLabel: 'Planejar meu sistema',
           summary:
-            'Sistemas sob medida para clínicas, consultórios e especialistas — atendimento ao cliente, prontuários, laudos e agenda em um só lugar.',
+            'De sistemas para clínicas e hospitais a soluções sob medida para otimizar o que hoje atrasa sua rotina.',
           modules: [
             {
-              id: 'sis-laudos',
-              label: 'Prontuários e Laudos',
-              highlight: 'Sem papelada',
+              id: 'sis-clinicas',
+              label: 'Clínicas e Hospitais',
+              highlight: 'Rotina integrada',
               description:
-                'Registros, laudos e documentos do cliente organizados e gerados em PDF com a cara do seu negócio.',
+                'Apoio completo à rotina clínica: prontuário unificado, agenda online, confirmações e gestão do atendimento.',
             },
             {
-              id: 'sis-atendimento',
-              label: 'Atendimento ao Cliente',
-              highlight: 'Histórico completo',
+              id: 'sis-recepcao',
+              label: 'Recepção e Check-in',
+              highlight: 'Atendimento ágil',
               description:
-                'Ficha completa, evolução dos atendimentos, anexos e acompanhamento organizado para a sua especialidade.',
+                'Recepção ágil com cadastro rápido, check-in antecipado, controle de fila e menos espera no atendimento.',
             },
             {
-              id: 'sis-agenda',
-              label: 'Agenda e WhatsApp',
-              highlight: 'Menos faltas',
+              id: 'sis-empresas',
+              label: 'Sob Medida para Empresas',
+              highlight: 'Mais eficiência',
               description:
-                'Marcação simples pelo celular com confirmação de horários e lembretes automáticos enviados no WhatsApp.',
+                'Soluções personalizadas para as necessidades reais do seu negócio — otimizando processos e eliminando retrabalho.',
             },
-          ],
-          deliverables: [
-            'Prontuários, laudos e documentos em PDF',
-            'Fluxo sob medida para a sua especialidade',
-            'Agenda integrada e avisos no WhatsApp',
           ],
         },
       ],
@@ -341,9 +313,8 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
       kicker: 'Iniciar conversa',
       heading: 'Conte o que você precisa construir',
       description:
-        'Respondemos em até 1 dia útil com uma proposta de conversa objetiva de 30 minutos — direto ao escopo e às possibilidades.',
+        'Marque as frentes desejadas e descreva o essencial — desenhamos o melhor caminho junto com você.',
       selectedLabel: 'Frentes selecionadas',
-      noneSelected: 'Nenhuma selecionada',
       stageLabel: 'Momento',
       timelineLabel: 'Prazo',
       disciplinesQuestion: 'O que você quer criar com a AION?',
@@ -369,7 +340,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
       successBadge: 'Briefing recebido com sucesso',
       successThanks: 'Obrigado',
       successBodyPrefix: 'Recebemos os detalhes do seu projeto para',
-      successBodyMiddle: 'Nossa equipe entrará em contato pelo e-mail',
+      successBodyMiddle: 'Nossa equipe entrará em contato',
       successBodySuffix: 'em até 1 dia útil.',
       copySummary: 'Copiar resumo do briefing',
       copiedSummary: 'Resumo copiado',
@@ -382,6 +353,11 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
         message: 'Descreva brevemente o objetivo do projeto (mínimo de 15 caracteres).',
       },
       briefingHeader: 'Briefing de Projeto — AION Engenharia Criativa',
+      nextSteps: [
+        { step: '01', text: 'Analisamos seu cenário no mesmo dia útil.' },
+        { step: '02', text: 'Agendamos uma conversa objetiva de 30 minutos.' },
+        { step: '03', text: 'Você recebe escopo enxuto, prazo e investimento.' },
+      ],
     },
     footer: {
       taglineTop: 'Engenharia Criativa',
@@ -408,7 +384,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
       headlineLine1: 'Future software,',
       headlineAccent: 'ready for you now.',
       description:
-        'We build mobile apps, online shops, digital menus, and tailored systems — applying AI where it genuinely saves time and helps your business sell better.',
+        'We build mobile apps, online sales solutions, and tailored systems for clinics and businesses — designed to unlock workflows, simplify everyday routines, and help your business grow.',
       primaryCta: 'Request assessment',
       secondaryCta: 'Explore solutions',
       highlights: [
@@ -429,129 +405,106 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
     capabilities: {
       kicker: 'Tailored solutions',
       heading: 'Simple for everyday use, with technology and AI only where it counts',
-      indexLabel: 'Engineering pillars',
       prevLabel: 'Previous solution',
       nextLabel: 'Next solution',
-      aiIncludedLabel: 'AI where it helps',
       disciplines: [
         {
           id: 'apps',
           number: '01',
           title: 'Custom Apps',
-          shortLabel: 'Apps',
-          tagLine: '01 · iOS · Android · With AI',
-          aiNote: 'Optional AI: smart replies and suggestions inside the app.',
+          tagLine: '01 · iOS · Android · Web',
           footerNote: 'First release in 2 to 4 weeks',
           ctaLabel: 'Plan an app',
           summary:
-            'Fast, easy-to-use mobile apps crafted for your business — with built-in AI that makes every customer interaction smoother.',
+            'Fast mobile apps crafted for your customers or team.',
           modules: [
             {
-              id: 'apps-uso',
-              label: 'Everyday Ease',
-              highlight: 'Mobile-first',
+              id: 'apps-clientes',
+              label: 'For Customers',
+              highlight: 'Fast & intuitive',
               description:
-                'Clean, lightweight screens built so your customers or team can use them effortlessly every day.',
+                'Clean screens, easy login, and alerts for everyday use.',
             },
             {
-              id: 'apps-ia',
-              label: 'AI Inside',
-              highlight: 'Smart assistant',
+              id: 'apps-equipe',
+              label: 'For Your Team',
+              highlight: 'Mobile operations',
               description:
-                'Helpful answers, smart suggestions, and automatic form-filling built right into the app.',
+                'Field, store, or internal workflows live from any phone.',
             },
             {
               id: 'apps-pix',
               label: 'Sales & Payments',
               highlight: 'Fast checkout',
               description:
-                'Secure login, notifications, and smooth instant payments right from the phone.',
+                'Orders, subscriptions, and instant in-app checkout.',
             },
-          ],
-          deliverables: [
-            'Works on iPhone, Android, and web',
-            'AI built naturally into the app experience',
-            'Guided store launch and ongoing support',
           ],
         },
         {
           id: 'vendas',
           number: '02',
           title: 'Menus, Shops & Online Sales',
-          shortLabel: 'Online Sales',
-          tagLine: '02 · WhatsApp · Instagram · With AI',
-          aiNote: 'Optional AI: answers questions and organizes WhatsApp orders.',
+          tagLine: '02 · WhatsApp · Instagram · Web',
           footerNote: 'Integrated with WhatsApp & Instagram',
           ctaLabel: 'Plan online sales',
           summary:
-            'Digital menus, online shops, and storefronts connected to your WhatsApp and Instagram — with AI helping reply faster and close more orders.',
+            'Digital menus and shops linked straight to WhatsApp & Instagram.',
           modules: [
             {
               id: 'vendas-cardapio',
               label: 'Digital Menus',
               highlight: 'WhatsApp orders',
               description:
-                'Fast mobile menu with photos, add-ons, and automatic totals — formatted orders land straight in your WhatsApp.',
+                'Photos, add-ons, and totals sent ready to your WhatsApp.',
             },
             {
               id: 'vendas-loja',
               label: 'Online Shops',
               highlight: 'Instagram-ready',
               description:
-                'Your own catalog with cart and instant checkout made for Instagram bio and stories, without heavy fees.',
+                'Your own catalog and checkout built for Instagram bio.',
             },
             {
-              id: 'vendas-ia',
-              label: 'AI Support',
-              highlight: '24/7 on WhatsApp',
+              id: 'vendas-fluxo',
+              label: 'Orders & Stock',
+              highlight: 'Smooth service',
               description:
-                'Answers common questions, suggests items, and speeds up customer replies while keeping a human touch.',
+                'Instant confirmations, organized orders, and live stock.',
             },
-          ],
-          deliverables: [
-            'Clean formatted orders sent straight to WhatsApp',
-            'Storefront tailored for Instagram bio and stories',
-            'AI helping reply to customers and boost sales',
           ],
         },
         {
           id: 'sistemas',
           number: '03',
-          title: 'Specialized Systems & Client Care',
-          shortLabel: 'Systems & Records',
-          tagLine: '03 · Clinics · Records · Client Care',
-          aiNote: 'Optional AI: summarizes visits and automates confirmations.',
-          footerNote: 'Designed around your field of work',
-          ctaLabel: 'Plan specialized system',
+          title: 'Specialized Systems',
+          tagLine: '03 · Clinics · Business · Custom',
+          footerNote: 'Tailored to streamline your routine',
+          ctaLabel: 'Plan my system',
           summary:
-            'Tailored systems for clinics, practices, and specialists — client care, records, reports, and scheduling all in one place.',
+            'From clinic and hospital software to tailored systems that streamline what slows down your routine.',
           modules: [
             {
-              id: 'sis-laudos',
-              label: 'Records & Reports',
-              highlight: 'Paperless',
+              id: 'sis-clinicas',
+              label: 'Clinics & Hospitals',
+              highlight: 'Unified routine',
               description:
-                'Client records, reports, and branded PDF documents organized and generated in just a few clicks.',
+                'End-to-end clinical workflow support: unified records, online booking, confirmations, and care management.',
             },
             {
-              id: 'sis-atendimento',
-              label: 'Client Care',
-              highlight: 'Full history',
+              id: 'sis-recepcao',
+              label: 'Front Desk & Check-in',
+              highlight: 'Faster intake',
               description:
-                'Complete client profiles, session notes, file attachments, and organized follow-ups tailored to your specialty.',
+                'Agile reception with quick registration, pre-arrival check-in, queue control, and shorter wait times.',
             },
             {
-              id: 'sis-agenda',
-              label: 'Booking & WhatsApp',
-              highlight: 'Fewer no-shows',
+              id: 'sis-empresas',
+              label: 'Tailored for Business',
+              highlight: 'Higher efficiency',
               description:
-                'Easy mobile scheduling paired with automatic appointment confirmations and reminders on WhatsApp.',
+                'Custom solutions built around your real business needs — streamlining workflows and removing rework.',
             },
-          ],
-          deliverables: [
-            'Client records, reports, and branded PDFs',
-            'Built around the nuances of your specialty',
-            'Integrated scheduling and WhatsApp reminders',
           ],
         },
       ],
@@ -614,9 +567,8 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
       kicker: 'Start a conversation',
       heading: 'Tell us what you need to build',
       description:
-        'We reply within 1 business day with a focused 30-minute call proposal — straight to scope and practical options.',
+        'Pick the areas you need and share the essentials — we will map out the right path together.',
       selectedLabel: 'Selected pillars',
-      noneSelected: 'None selected',
       stageLabel: 'Stage',
       timelineLabel: 'Timeline',
       disciplinesQuestion: 'What would you like to build with AION?',
@@ -642,7 +594,7 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
       successBadge: 'Brief received successfully',
       successThanks: 'Thank you',
       successBodyPrefix: 'We received your project brief for',
-      successBodyMiddle: 'Our team will reach out via',
+      successBodyMiddle: 'Our team will get in touch',
       successBodySuffix: 'within 1 business day.',
       copySummary: 'Copy brief summary',
       copiedSummary: 'Summary copied',
@@ -655,6 +607,11 @@ export const SITE_COPY: Record<Locale, SiteCopy> = {
         message: 'Please briefly describe your goal (at least 15 characters).',
       },
       briefingHeader: 'Project Brief — AION Creative Engineering',
+      nextSteps: [
+        { step: '01', text: 'We review your context within 1 business day.' },
+        { step: '02', text: 'We propose a focused 30-minute discovery call.' },
+        { step: '03', text: 'You get a lean scope, timeline, and clear estimate.' },
+      ],
     },
     footer: {
       taglineTop: 'Creative Engineering',
