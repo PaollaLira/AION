@@ -276,7 +276,7 @@ export function CapabilitiesSection({
       id="solucoes"
       className="relative z-10 scroll-mt-16 py-14 lg:py-24 overflow-x-clip"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
+      <div className="max-w-[1280px] mx-auto px-6">
         {/* Clean Header + Minimal Stepper Arrows (No Top Tab Windows) */}
         <div className="flex items-end justify-between gap-4 mb-7 sm:mb-10">
           <div className="max-w-4xl">
